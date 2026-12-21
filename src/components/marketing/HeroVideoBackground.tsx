@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import { AutoVideo } from './AutoVideo';
 import { getShowcase } from '@/services/showcase.service';
+import { HERO_SHOWCASE_ID } from '@/constants/showcase';
 
 /**
- * Full-bleed muted looping video behind the hero content (higgsfield-style).
- * Renders nothing when the showcase has no scenes — the gradient hero stands
- * on its own, so the page never depends on the wall being populated.
+ * Full-bleed muted looping video behind the hero content.
+ * Uses a landscape render from the curated recent-work selection; renders
+ * nothing when the showcase has no playable video so the gradient hero stands
+ * on its own.
  */
 export function HeroVideoBackground({
   children,
@@ -15,19 +17,18 @@ export function HeroVideoBackground({
   children: React.ReactNode;
   minHeight?: number;
 }) {
-  const [sceneUrl, setSceneUrl] = useState<string | null>(null);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
-    getShowcase().then((d) => {
+    getShowcase([HERO_SHOWCASE_ID]).then((data) => {
       if (!alive) return;
-      const landscape = d.scenes.filter((s) => s.orientation === 'landscape');
-      const pool = landscape.length > 0 ? landscape : d.scenes;
-      if (pool.length > 0) {
-        // deterministic rotation per page load
-        const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 6))];
-        setSceneUrl(pick.url);
-      }
+      const videos = (data.videos ?? []).filter(
+        (video) => Boolean(video?.url) && typeof video.score === 'number' && video.score >= 8,
+      );
+      const match = videos.find((video) => video.delivery?.includes(HERO_SHOWCASE_ID));
+      const pick = match ?? videos[0];
+      if (pick) setVideoUrl(pick.url);
     });
     return () => {
       alive = false;
@@ -36,7 +37,7 @@ export function HeroVideoBackground({
 
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-      {sceneUrl && (
+      {videoUrl && (
         <Box
           sx={{
             position: 'absolute',
@@ -44,7 +45,7 @@ export function HeroVideoBackground({
             '& video': { width: '100%', height: '100%', objectFit: 'cover' },
           }}
         >
-          <AutoVideo src={sceneUrl} radius={0} objectFit="cover" sx={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
+          <AutoVideo src={videoUrl} radius={0} objectFit="cover" sx={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
           {/* readability scrim so headline text stays crisp over the video */}
           <Box
             sx={{

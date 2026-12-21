@@ -106,8 +106,8 @@ export function HomePage() {
       </HeroVideoBackground>
 
       <Container maxWidth="lg">
-        {/* Showcase wall (higgsfield pattern): real generated clips as proof-of-work */}
-        <ShowcaseWall maxScenes={12} />
+        {/* Showcase wall: recent studio renders as proof-of-work */}
+        <ShowcaseWall maxScenes={6} />
 
         <Box sx={{ mb: 8 }}>
           <Typography variant="h4" fontWeight={800} sx={{ mb: 1 }}>
