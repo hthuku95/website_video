@@ -74,11 +74,11 @@ export function HeroVideoBackground({
                 t.palette.mode === 'dark'
                   ? {
                       xs: 'linear-gradient(180deg, rgba(11,11,20,0.96) 0%, rgba(11,11,20,0.9) 48%, rgba(11,11,20,0.96) 100%)',
-                      md: 'linear-gradient(90deg, rgba(11,11,20,0.97) 0%, rgba(11,11,20,0.91) 48%, rgba(11,11,20,0.68) 100%)',
+                      md: 'linear-gradient(90deg, rgba(11,11,20,0.97) 0%, rgba(11,11,20,0.93) 55%, rgba(11,11,20,0.58) 100%)',
                     }
                   : {
                       xs: 'linear-gradient(180deg, rgba(244,246,251,0.97) 0%, rgba(244,246,251,0.92) 48%, rgba(244,246,251,0.97) 100%)',
-                      md: 'linear-gradient(90deg, rgba(244,246,251,0.98) 0%, rgba(244,246,251,0.93) 48%, rgba(244,246,251,0.72) 100%)',
+                      md: 'linear-gradient(90deg, rgba(244,246,251,0.98) 0%, rgba(244,246,251,0.93) 55%, rgba(244,246,251,0.58) 100%)',
                     },
             }}
           />
