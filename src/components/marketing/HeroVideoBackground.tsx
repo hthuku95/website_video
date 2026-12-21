@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import { AutoVideo } from './AutoVideo';
 import { getShowcase } from '@/services/showcase.service';
@@ -9,6 +10,11 @@ import { HERO_SHOWCASE_ID } from '@/constants/showcase';
  * Uses a landscape render from the curated recent-work selection; renders
  * nothing when the showcase has no playable video so the gradient hero stands
  * on its own.
+ *
+ * The scrim is theme-aware: light mode uses a light veil over the video so
+ * dark hero copy stays high-contrast, while dark mode uses a dark veil so light
+ * copy stays readable. The veil is denser on the copy side and lets more of
+ * the video show toward the edge.
  */
 export function HeroVideoBackground({
   children,
@@ -17,6 +23,8 @@ export function HeroVideoBackground({
   children: React.ReactNode;
   minHeight?: number;
 }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,14 +53,33 @@ export function HeroVideoBackground({
             '& video': { width: '100%', height: '100%', objectFit: 'cover' },
           }}
         >
-          <AutoVideo src={videoUrl} radius={0} objectFit="cover" sx={{ position: 'absolute', inset: 0, borderRadius: 0 }} />
-          {/* readability scrim so headline text stays crisp over the video */}
+          <AutoVideo
+            src={videoUrl}
+            radius={0}
+            objectFit="cover"
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: 0,
+              opacity: isDark ? 0.86 : 0.72,
+              filter: isDark ? 'saturate(1.05)' : 'saturate(0.9)',
+            }}
+          />
+          {/* Theme-aware veil keeps hero typography crisp over the video */}
           <Box
             sx={{
               position: 'absolute',
               inset: 0,
-              background:
-                'linear-gradient(180deg, rgba(11,11,20,0.86) 0%, rgba(11,11,20,0.72) 45%, rgba(11,11,20,0.92) 100%)',
+              background: (t) =>
+                t.palette.mode === 'dark'
+                  ? {
+                      xs: 'linear-gradient(180deg, rgba(11,11,20,0.96) 0%, rgba(11,11,20,0.9) 48%, rgba(11,11,20,0.96) 100%)',
+                      md: 'linear-gradient(90deg, rgba(11,11,20,0.97) 0%, rgba(11,11,20,0.91) 48%, rgba(11,11,20,0.68) 100%)',
+                    }
+                  : {
+                      xs: 'linear-gradient(180deg, rgba(244,246,251,0.97) 0%, rgba(244,246,251,0.92) 48%, rgba(244,246,251,0.97) 100%)',
+                      md: 'linear-gradient(90deg, rgba(244,246,251,0.98) 0%, rgba(244,246,251,0.93) 48%, rgba(244,246,251,0.72) 100%)',
+                    },
             }}
           />
         </Box>
