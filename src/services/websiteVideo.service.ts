@@ -9,6 +9,10 @@ import type {
   SettleResponse,
   GenerateResponse,
   VideosResponse,
+  CreateRevisionRequest,
+  CreateRevisionResponse,
+  RevisionsResponse,
+  Revision,
 } from '@/types/websiteVideo.types';
 
 /**
@@ -83,5 +87,26 @@ export const websiteVideoService = {
     const { data } = await api.get<VideosResponse>('/api/website-video/videos');
     if (!data.success) throw new Error(data.error || 'Failed to list videos');
     return data.deliveries || [];
+  },
+
+  /** Queue a revision of a completed video. The current video stays live until QA passes. */
+  createRevision: async (
+    videoId: string,
+    req: CreateRevisionRequest
+  ): Promise<CreateRevisionResponse> => {
+    const { data } = await api.post<CreateRevisionResponse>(
+      `/api/website-video/videos/${videoId}/revisions`,
+      req
+    );
+    if (!data.success) throw new Error(data.error || 'Failed to queue revision');
+    return data;
+  },
+
+  listRevisions: async (videoId: string): Promise<Revision[]> => {
+    const { data } = await api.get<RevisionsResponse>(
+      `/api/website-video/videos/${videoId}/revisions`
+    );
+    if (!data.success) throw new Error(data.error || 'Failed to load revisions');
+    return data.revisions || [];
   },
 };

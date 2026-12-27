@@ -81,3 +81,48 @@ export interface VideosResponse {
   deliveries?: Delivery[];
   error?: string;
 }
+
+export type RevisionStatus =
+  | 'queued'
+  | 'running'
+  | 'review_pending'
+  | 'published'
+  | 'rejected'
+  | 'failed'
+  | 'cancelled';
+
+export interface Revision {
+  id: string;
+  revision_number: number;
+  status: RevisionStatus | string;
+  qa_score?: number | null;
+  instruction: string;
+  request_source: string;
+  workflow_id?: string | null;
+  revision_delivery_id?: string | null;
+  error_message?: string | null;
+  created_at?: string | null;
+  completed_at?: string | null;
+  published_at?: string | null;
+}
+
+export interface CreateRevisionRequest {
+  instruction: string;
+  preserve_narration?: boolean;
+}
+
+export interface CreateRevisionResponse {
+  success: boolean;
+  revision_id?: string;
+  revision_number?: number;
+  status?: string;
+  message?: string;
+  error?: string;
+}
+
+export interface RevisionsResponse {
+  success: boolean;
+  delivery_id?: string;
+  revisions?: Revision[];
+  error?: string;
+}

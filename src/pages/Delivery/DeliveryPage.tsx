@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Box } from '@mui/material';
 
 /**
@@ -8,10 +8,11 @@ import { Box } from '@mui/material';
  */
 export default function DeliveryPage() {
   const { id } = useParams();
+  const location = useLocation();
   return (
     <Box sx={{ width: '100%', height: '100vh', m: 0, p: 0, overflow: 'hidden' }}>
       <iframe
-        src={`https://videosync.ink/delivery/${id}`}
+        src={`https://videosync.ink/delivery/${id}${location.search}`}
         title="Delivery"
         style={{ width: '100%', height: '100%', border: 'none' }}
         allow="autoplay; fullscreen"

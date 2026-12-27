@@ -6,6 +6,7 @@ import {
   Tabs, Tab,
 } from '@mui/material';
 import { campaignService, CLIPS_APP, type Campaign, type CampaignPost } from '@/services/campaign.service';
+import { activityService, type CampaignActivity } from '@/services/activity.service';
 import { UsdcPayDialog } from '@/components/payments/UsdcPayDialog';
 import { usePayPalScript } from '@/hooks/usePayPalScript';
 import { PATHS } from '@/routes/paths';

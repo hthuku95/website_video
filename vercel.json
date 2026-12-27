@@ -14,6 +14,7 @@
     { "source": "/delivery/:id/stream", "destination": "https://videosync.ink/delivery/:id/stream" },
     { "source": "/delivery/:id/clip/:idx", "destination": "https://videosync.ink/delivery/:id/clip/:idx" },
     { "source": "/delivery/:id/feedback", "destination": "https://videosync.ink/delivery/:id/feedback" },
+    { "source": "/delivery/:id/revisions", "destination": "https://videosync.ink/delivery/:id/revisions" },
     { "source": "/delivery/:path*", "destination": "https://videosync.ink/delivery/:path*" }
   ]
 }

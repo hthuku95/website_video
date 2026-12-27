@@ -10,16 +10,22 @@ import {
   DialogContent,
   IconButton,
 } from '@mui/material';
-import { Refresh as RefreshIcon, PlayCircleOutline as PlayIcon } from '@mui/icons-material';
+import {
+  Refresh as RefreshIcon,
+  PlayCircleOutline as PlayIcon,
+  EditNote as EditIcon,
+} from '@mui/icons-material';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { websiteVideoService } from '@/services/websiteVideo.service';
 import { VideoStatusChip } from '@/components/video/VideoStatusChip';
+import { RevisionDialog } from '@/components/video/RevisionDialog';
 import type { Delivery } from '@/types/websiteVideo.types';
 import { format } from 'date-fns';
 
 export function VideosPage() {
   const queryClient = useQueryClient();
   const [preview, setPreview] = useState<Delivery | null>(null);
+  const [editing, setEditing] = useState<Delivery | null>(null);
 
   const { data: videos, isLoading } = useQuery({
     queryKey: ['websiteVideo', 'videos'],
@@ -112,6 +118,16 @@ export function VideosPage() {
                           fullWidth
                           variant="outlined"
                           size="small"
+                          startIcon={<EditIcon />}
+                          onClick={() => setEditing(v)}
+                          sx={{ mb: 1 }}
+                        >
+                          Edit video
+                        </Button>
+                        <Button
+                          fullWidth
+                          variant="outlined"
+                          size="small"
                           component="a"
                           href={`/delivery/${v.id}`}
                         >
@@ -159,6 +175,8 @@ export function VideosPage() {
           )}
         </DialogContent>
       </Dialog>
+
+      <RevisionDialog video={editing} onClose={() => setEditing(null)} onQueued={refresh} />
     </Box>
   );
 }
