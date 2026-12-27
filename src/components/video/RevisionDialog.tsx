@@ -14,10 +14,10 @@ import {
   Typography,
 } from '@mui/material';
 import { websiteVideoService } from '@/services/websiteVideo.service';
-import type { Delivery, Revision } from '@/types/websiteVideo.types';
+import type { Revision } from '@/types/websiteVideo.types';
 
 interface RevisionDialogProps {
-  video: Delivery | null;
+  video: { id: string; title: string } | null;
   onClose: () => void;
   onQueued?: () => void;
 }

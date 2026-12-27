@@ -9,6 +9,7 @@ import { campaignService, CLIPS_APP, type Campaign, type CampaignPost } from '@/
 import { activityService, type CampaignActivity } from '@/services/activity.service';
 import { UsdcPayDialog } from '@/components/payments/UsdcPayDialog';
 import { usePayPalScript } from '@/hooks/usePayPalScript';
+import { RevisionDialog } from '@/components/video/RevisionDialog';
 import { PATHS } from '@/routes/paths';
 
 export default function CampaignDetailPage() {
@@ -21,6 +22,7 @@ export default function CampaignDetailPage() {
   const [payOpen, setPayOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [processMsg, setProcessMsg] = useState('');
+  const [editingPost, setEditingPost] = useState<{ id: string; title: string } | null>(null);
 
   const load = async () => {
     if (!id) return;
@@ -156,11 +158,32 @@ export default function CampaignDetailPage() {
                       <LinearProgress sx={{ mt: 1 }} />
                     ) : null}
                   </Box>
-                  {(() => { const vurl = p.media_url || p.media_r2_url; return vurl ? (
-                    <Button size="small" variant="outlined" href={vurl} target="_blank">
-                      View
-                    </Button>
-                  ) : null; })()}
+                  {(() => {
+                    const vurl = p.media_url || p.media_r2_url;
+                    return vurl || p.delivery_id ? (
+                      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                        {vurl && (
+                          <Button size="small" variant="outlined" href={vurl} target="_blank">
+                            View
+                          </Button>
+                        )}
+                        {p.delivery_id && (
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() =>
+                              setEditingPost({
+                                id: p.delivery_id as string,
+                                title: `Day ${p.day_number} · ${p.caption || p.variation_prompt || 'Campaign video'}`,
+                              })
+                            }
+                          >
+                            Edit
+                          </Button>
+                        )}
+                      </Box>
+                    ) : null;
+                  })()}
                 </Box>
               ))}
             </Box>
@@ -233,6 +256,11 @@ export default function CampaignDetailPage() {
       </Card>
 
       <PayDialog open={payOpen} onClose={() => setPayOpen(false)} campaignId={campaign.id} onPaid={load} />
+      <RevisionDialog
+        video={editingPost}
+        onClose={() => setEditingPost(null)}
+        onQueued={load}
+      />
     </Box>
   );
 }

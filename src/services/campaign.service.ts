@@ -35,6 +35,7 @@ export interface CampaignPost {
   media_url?: string | null;
   status: string;
   zernio_post_id: string | null;
+  delivery_id?: string | null;
 }
 
 export interface CreateCampaignRequest {
