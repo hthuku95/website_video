@@ -28,6 +28,7 @@ export function RevisionDialog({ video, onClose, onQueued }: RevisionDialogProps
   const [revisions, setRevisions] = useState<Revision[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [openingChat, setOpeningChat] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -74,6 +75,23 @@ export function RevisionDialog({ video, onClose, onQueued }: RevisionDialogProps
       setError(e?.response?.data?.error || e?.message || 'Failed to queue revision');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const openChat = async () => {
+    if (!video) return;
+    setOpeningChat(true);
+    setError('');
+    try {
+      const res = await websiteVideoService.createWorkspaceGrant(video.id);
+      if (!res.chat_url) throw new Error('Workspace URL missing');
+      const token = localStorage.getItem('auth_token') || localStorage.getItem('authToken') || '';
+      const url = `${res.chat_url}${token ? '#token=' + encodeURIComponent(token) : ''}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } catch (e: any) {
+      setError(e?.response?.data?.error || e?.message || 'Workspace access is not available for this video');
+    } finally {
+      setOpeningChat(false);
     }
   };
 
@@ -173,6 +191,9 @@ export function RevisionDialog({ video, onClose, onQueued }: RevisionDialogProps
         </Box>
       </DialogContent>
       <DialogActions>
+        <Button onClick={openChat} disabled={openingChat || submitting}>
+          {openingChat ? 'Opening…' : 'Open in chat workspace'}
+        </Button>
         <Button onClick={onClose} disabled={submitting}>
           Close
         </Button>

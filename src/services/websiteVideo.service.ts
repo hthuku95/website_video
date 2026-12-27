@@ -109,4 +109,22 @@ export const websiteVideoService = {
     if (!data.success) throw new Error(data.error || 'Failed to load revisions');
     return data.revisions || [];
   },
+  /** Create a 24h delivery-scoped chat workspace grant (bundle/campaign/DFY owners). */
+  createWorkspaceGrant: async (
+    videoId: string
+  ): Promise<{
+    success: boolean;
+    grant_id?: string;
+    session_id?: string;
+    chat_path?: string;
+    chat_url?: string;
+    source?: string;
+    expires_at?: string;
+    error?: string;
+  }> => {
+    const { data } = await api.post(`/api/website-video/videos/${videoId}/workspace-grant`);
+    if (!data.success) throw new Error(data.error || 'Workspace access is not available for this video');
+    return data;
+  },
+
 };
